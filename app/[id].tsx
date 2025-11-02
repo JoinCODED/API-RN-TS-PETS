@@ -1,19 +1,24 @@
+import { getOnePet } from "@/api/pets";
+import PetButton from "@/components/PetButton";
+import { Pet } from "@/data/pets";
 import { useLocalSearchParams } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { pets } from "../data/pets";
 
 export default function PetDetails() {
   const { id } = useLocalSearchParams();
-
-  const pet = pets.find((p) => p.id === Number(id));
+  const [pet, setPet] = useState<Pet | null>(null);
+  const handleGetOnePet = async () => {
+    const pet = await getOnePet(id as string);
+    setPet(pet);
+  };
 
   if (!pet) {
     return (
       <SafeAreaView style={styles.container} edges={["bottom"]}>
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Pet not found!</Text>
+          <PetButton title="Get Pet" onPress={() => handleGetOnePet()} />
         </View>
       </SafeAreaView>
     );
