@@ -1,12 +1,8 @@
+import { getAllPets } from "@/api/pets";
+import PetButton from "@/components/PetButton";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AddPetModal } from "../components/AddPetModal";
 import { PetCard } from "../components/PetCard";
@@ -16,6 +12,11 @@ export default function Index() {
   const router = useRouter();
   const [pets, setPets] = useState<Pet[]>(initialPets);
   const [modalVisible, setModalVisible] = useState(false);
+
+  const handleGetPets = async () => {
+    const pets = await getAllPets();
+    setPets(pets);
+  };
 
   const handlePetPress = (id: number) => {
     router.push(`/${id}`);
@@ -27,12 +28,8 @@ export default function Index() {
 
   return (
     <>
-      <TouchableOpacity
-        onPress={() => setModalVisible(true)}
-        style={styles.headerButton}
-      >
-        <Text style={styles.headerButtonText}>Add Pet</Text>
-      </TouchableOpacity>
+      <PetButton title="Get Pets" onPress={() => handleGetPets()} />
+      <PetButton title="Add Pet" onPress={() => setModalVisible(true)} />
 
       <SafeAreaView style={styles.container} edges={["bottom"]}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -46,7 +43,7 @@ export default function Index() {
               <PetCard
                 key={pet.id}
                 pet={pet}
-                onPress={() => handlePetPress(pet.id)}
+                onPress={() => handlePetPress(pet.id as number)}
               />
             ))
           )}
